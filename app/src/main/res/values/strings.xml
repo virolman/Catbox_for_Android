@@ -54,4 +54,6 @@
     <string name="action_close">Close</string>
     <string name="error_open_link">Unable to open the link</string>
     <string name="upload_progress_percent">%1$d%%</string>
+    <string name="share_target_label">Upload to Catbox</string>
+    <string name="btn_upload_shared">UPLOAD</string>
 </resources>

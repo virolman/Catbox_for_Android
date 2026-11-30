@@ -10,6 +10,12 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.viewModels
+import android.net.Uri
+import androidx.core.content.IntentCompat
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -75,8 +81,12 @@ import com.android.catboxclient.ui.theme.CatboxTheme
 import com.android.catboxclient.ui.theme.SuccessGreen
 
 class MainActivity : ComponentActivity() {
+    private val mainViewModel: MainViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Sólo la primera vez: al rotar la pantalla el ViewModel ya conserva el archivo
+        if (savedInstanceState == null) handleShareIntent(intent)
         enableEdgeToEdge()
         setContent {
             CatboxTheme {
@@ -84,10 +94,28 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    CatboxScreen()
+                    CatboxScreen(mainViewModel)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    /** Recibe el archivo cuando el usuario elige esta app desde el menú "Compartir". */
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        if (uri == null) {
+            Toast.makeText(this, R.string.error_read_file, Toast.LENGTH_SHORT).show()
+            return
+        }
+        mainViewModel.onFileShared(applicationContext, uri)
     }
 }
 
@@ -105,10 +133,14 @@ fun CatboxScreen(viewModel: MainViewModel = viewModel()) {
     val context = LocalContext.current
     val state by viewModel.uploadState.collectAsStateWithLifecycle()
     val options by viewModel.options.collectAsStateWithLifecycle()
+    val sharedFile by viewModel.sharedFile.collectAsStateWithLifecycle()
 
     val filePickerLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-            uri?.let { viewModel.uploadFile(context.applicationContext, it) }
+            uri?.let {
+                viewModel.clearSharedFile()
+                viewModel.uploadFile(context.applicationContext, it)
+            }
         }
 
 // Android 13+ 通知權限
@@ -208,18 +240,62 @@ fun CatboxScreen(viewModel: MainViewModel = viewModel()) {
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Button(
-                        onClick = { filePickerLauncher.launch("*/*") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Text(
-                            stringResource(R.string.btn_send),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    val shared = sharedFile
+                    if (shared != null) {
+                        // Archivo recibido desde el menú "Compartir"
+                        OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Default.InsertDriveFile,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    shared.name,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                IconButton(onClick = { viewModel.clearSharedFile() }) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.action_cancel)
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { viewModel.uploadSharedFile(context.applicationContext) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text(
+                                stringResource(R.string.btn_upload_shared),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    } else {
+                        Button(
+                            onClick = { filePickerLauncher.launch("*/*") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text(
+                                stringResource(R.string.btn_send),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
 

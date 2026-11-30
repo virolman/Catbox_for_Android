@@ -53,4 +53,6 @@
     <string name="action_close">關閉</string>
     <string name="error_open_link">無法開啟連結</string>
     <string name="upload_progress_percent">%1$d%%</string>
+    <string name="share_target_label">上傳到 Catbox</string>
+    <string name="btn_upload_shared">上傳</string>
 </resources>

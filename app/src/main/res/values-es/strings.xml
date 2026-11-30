@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">Catbox</string>
+
+    <string name="title_catbox_uploader">Catbox Uploader</string>
+    <string name="btn_send">ELEGIR ARCHIVO</string>
+    <string name="service_catbox">Permanente</string>
+    <string name="service_litterbox">Temporal</string>
+    <string name="label_settings">Ajustes</string>
+
+    <string name="state_uploading">Subiendo archivo</string>
+    <string name="state_success">Archivo subido</string>
+    <string name="state_failed">Falló la subida</string>
+    <string name="error_unknown">Ocurrió un error desconocido</string>
+
+    <string name="litterbox_time_1h">1 h</string>
+    <string name="litterbox_time_12h">12 h</string>
+    <string name="litterbox_time_24h">24 h</string>
+    <string name="litterbox_time_72h">72 h</string>
+
+    <string name="error_read_file">No se pudo leer el archivo</string>
+    <string name="error_empty_response">El servidor devolvió una respuesta vacía</string>
+    <string name="error_server_response">Respuesta del servidor: %1$s</string>
+    <string name="error_server_busy">El servidor está ocupado. Probá de nuevo más tarde (HTTP %1$d)</string>
+    <string name="error_http">Falló la subida: HTTP %1$d</string>
+    <string name="error_http_detail">Falló la subida: HTTP %1$d %2$s</string>
+    <string name="error_network">Error de red: %1$s</string>
+
+    <string name="action_copy">Copiar link</string>
+    <string name="action_qr_code">Código QR</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_done">Listo</string>
+    <string name="toast_copied">Copiado</string>
+    <string name="btn_try_again">Reintentar</string>
+
+    <string name="action_cancel">Cancelar</string>
+    <string name="notification_channel_progress">Progreso de subida</string>
+    <string name="notification_channel_result">Resultados de subida</string>
+    <string name="notification_uploading_percent">Subiendo · %1$d%%</string>
+    <string name="notification_processing">Procesando…</string>
+
+    <string name="dialog_qr_title">Escaneá el código QR</string>
+    <string name="content_description_qr">Código QR</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_account">Cuenta</string>
+    <string name="settings_user_hash_label">User Hash (opcional)</string>
+    <string name="settings_user_hash_hint">Ingresá tu user hash para subir archivos a tu cuenta de Catbox. Dejalo vacío para subir de forma anónima.</string>
+    <string name="content_description_back">Atrás</string>
+    <string name="content_description_toggle_visibility">Mostrar u ocultar contraseña</string>
+
+    <string name="notification_channel_name">Subidas</string>
+    <string name="notification_progress">%1$d%%</string>
+    <string name="error_schedule_failed">No se pudo iniciar la subida</string>
+    <string name="action_close">Cerrar</string>
+    <string name="error_open_link">No se pudo abrir el link</string>
+    <string name="upload_progress_percent">%1$d%%</string>
+
+    <string name="share_target_label">Subir a Catbox</string>
+    <string name="btn_upload_shared">SUBIR</string>
+</resources>
